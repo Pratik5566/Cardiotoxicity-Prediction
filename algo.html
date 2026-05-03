@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Algorithms - Cardiotoxicity Project</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="{{ url_for('static', filename='styles.css') }}" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+</head>
+<body class="bg-gradient">
+    <!-- Particle Background -->
+    <div id="particles-js"></div>
+
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top shadow-lg">
+        <div class="container-fluid">
+            <a class="navbar-brand fw-bold" href="{{ url_for('home') }}"><i class="fas fa-heart-pulse me-2"></i>Cardiotoxicity Project</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('home') }}">Home</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('about') }}">About</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('upload') }}">Upload</a></li>
+                    <li class="nav-item"><a class="nav-link active" aria-current="page" href="{{ url_for('algo') }}">Algorithms</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('predict') }}">Predict</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('logout') }}">Logout</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero-section text-white text-center py-5" style="background: linear-gradient(to right, #23a791, #bb3e1e);">
+        <div class="container">
+            <h1 class="display-4 fw-bold animate__animated animate__fadeInDown">Advanced Algorithms for Cardiotoxicity Detection</h1>
+           
+        </div>
+    </section>
+
+    <!-- Model Accuracies Section -->
+    <section class="container my-5">
+        <div class="card shadow-lg border-0 animate__animated animate__fadeIn">
+            <div class="card-header bg-primary text-white">
+                <h3><i class="fas fa-chart-bar me-2"></i>Model Performance Metrics</h3>
+            </div>
+            <div class="card-body p-4">
+                <p class="text-center text-muted mb-4">Below are the accuracy scores of our trained models, showcasing their effectiveness in predicting chemotherapy-induced cardiotoxicity.</p>
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                            <div class="alert alert-{{ category }} animate__animated animate__fadeIn">{{ message }}</div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+                <div class="table-responsive mt-4">
+                    {% if accuracies and accuracies is mapping %}
+                        <table class="table table-bordered table-striped text-center">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th scope="col">Model</th>
+                                    <th scope="col">Accuracy</th>
+                                    <th scope="col">Performance Visualization</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for model, accuracy in accuracies.items() %}
+                                    {% set accuracy_percent = (accuracy * 100)|round(2) %}
+                                    <tr>
+                                        <td>{{ model }}</td>
+                                        <td>{{ accuracy_percent }}%</td>
+                                        <td>
+                                            <div class="progress" style="height: 20px;">
+                                                <div class="progress-bar bg-success" role="progressbar" 
+                                                     style="width: {{ accuracy_percent if accuracy_percent >= 0 and accuracy_percent <= 100 else 0 }}%;" 
+                                                     aria-valuenow="{{ accuracy_percent }}" 
+                                                     aria-valuemin="0" 
+                                                     aria-valuemax="100">
+                                                    {{ accuracy_percent }}%
+                                                </div>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    {% else %}
+                        <div class="alert alert-warning text-center">
+                            No model accuracies available. Please ensure the backend is configured correctly.
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Model Descriptions Section -->
+    <section class="bg-light py-5">
+        <div class="container">
+            <h2 class="text-center mb-5 text-primary animate__animated animate__zoomIn">In-Depth Model Insights</h2>
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <div class="card shadow-lg border-0 h-100 animate__animated animate__fadeInLeft">
+                        <div class="card-body text-center">
+                            <i class="fas fa-brain fa-3x text-primary mb-3"></i>
+                            <h5 class="card-title">CNN + Transformer</h5>
+                            <p class="card-text">This model combines Convolutional Neural Networks (CNNs) with Transformer architectures, enabling robust feature extraction from imaging data and sequential modeling of clinical data. Ideal for capturing complex patterns in cardiotoxicity risk factors.</p>
+                            <ul class="list-group list-group-flush">
+                                <li class="list-group-item"><strong>Strength:</strong> Handles spatial and temporal data effectively.</li>
+                                <li class="list-group-item"><strong>Use Case:</strong> High-accuracy predictions for complex datasets.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card shadow-lg border-0 h-100 animate__animated animate__fadeInUp">
+                        <div class="card-body text-center">
+                            <i class="fas fa-network-wired fa-3x text-primary mb-3"></i>
+                            <h5 class="card-title">CNN + LSTM</h5>
+                            <p class="card-text">Integrates CNNs with Long Short-Term Memory (LSTM) networks to model temporal dependencies in clinical and imaging data. Excels in scenarios requiring memory of past patient data points.</p>
+                            <ul class="list-group list-group-flush">
+                                <li class="list-group-item"><strong>Strength:</strong> Captures long-term dependencies.</li>
+                                <li class="list-group-item"><strong>Use Case:</strong> Sequential clinical data analysis.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card shadow-lg border-0 h-100 animate__animated animate__fadeInRight">
+                        <div class="card-body text-center">
+                            <i class="fas fa-layer-group fa-3x text-primary mb-3"></i>
+                            <h5 class="card-title">CNN + GRU</h5>
+                            <p class="card-text">Combines CNNs with Gated Recurrent Units (GRUs), offering efficient processing of sequential medical data with reduced computational complexity compared to LSTMs.</p>
+                            <ul class="list-group list-group-flush">
+                                <li class="list-group-item"><strong>Strength:</strong> Faster training with comparable accuracy.</li>
+                                <li class="list-group-item"><strong>Use Case:</strong> Real-time prediction scenarios.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Methodology Section -->
+    <section class="container my-5">
+        <div class="card shadow-lg border-0 animate__animated animate__fadeIn">
+            <div class="card-header bg-primary text-white">
+                <h3><i class="fas fa-cogs me-2"></i>Our Methodology</h3>
+            </div>
+            <div class="card-body p-4">
+                <p class="text-muted mb-4">Our models are trained using a combination of clinical data and medical imaging, processed with advanced techniques to ensure high accuracy and reliability.</p>
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <h5><i class="fas fa-database me-2"></i>Data Preprocessing</h5>
+                        <p>We use SMOTE (Synthetic Minority Oversampling Technique) to balance our dataset, ensuring robust model performance across all classes. Clinical features are standardized using StandardScaler.</p>
+                    </div>
+                    <div class="col-md-6">
+                        <h5><i class="fas fa-image me-2"></i>Imaging Analysis</h5>
+                        <p>Medical images (e.g., echocardiograms) are resized to 128x128 pixels and normalized. CNN layers extract spatial features, which are then combined with clinical data.</p>
+                    </div>
+                    <div class="col-md-6">
+                        <h5><i class="fas fa-brain me-2"></i>Model Training</h5>
+                        <p>Our models are trained using TensorFlow, with architectures optimized for cardiotoxicity detection. We employ cross-validation to prevent overfitting.</p>
+                    </div>
+                    <div class="col-md-6">
+                        <h5><i class="fas fa-chart-line me-2"></i>Evaluation</h5>
+                        <p>Model performance is evaluated using accuracy, precision, recall, and F1-score. The table above highlights accuracy, with progress bars for visual comparison.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+
+    <!-- Footer -->
+    <footer class="bg-dark text-white text-center py-4">
+        <div class="container">
+            <p class="mb-2">© 2026 Cardiotoxicity Project. All rights reserved.</p>
+            <div class="mb-3">
+                <a href="#" class="text-white me-3"><i class="fab fa-twitter fa-lg"></i></a>
+                <a href="#" class="text-white me-3"><i class="fab fa-linkedin fa-lg"></i></a>
+                <a href="#" class="text-white"><i class="fab fa-github fa-lg"></i></a>
+            </div>
+            <form class="d-flex justify-content-center">
+                <input type="email" class="form-control w-25 me-2" placeholder="Subscribe to our newsletter" aria-label="Newsletter email">
+                <button type="submit" class="btn btn-primary">Subscribe</button>
+            </form>
+            <p class="mt-3">
+                <a href="{{ url_for('about') }}" class="text-white">About Us</a> | 
+                <a href="#" class="text-white">Contact</a> | 
+                <a href="#" class="text-white">Privacy Policy</a>
+            </p>
+        </div>
+    </footer>
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
+    <script src="{{ url_for('static', filename='scripts.js') }}"></script>
+</body>
+</html>
